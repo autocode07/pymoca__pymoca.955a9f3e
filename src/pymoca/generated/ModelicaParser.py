@@ -2910,19 +2910,15 @@ class ModelicaParser ( Parser ):
         self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 436
             self.component_declaration()
             self.state = 441
             self._errHandler.sync(self)
-            _la = self._input.LA(1)
             while _la==ModelicaParser.T__20:
                 self.state = 437
                 self.match(ModelicaParser.T__20)
-                self.state = 438
                 self.component_declaration()
                 self.state = 443
                 self._errHandler.sync(self)
-                _la = self._input.LA(1)
 
         except RecognitionException as re:
             localctx.exception = re
