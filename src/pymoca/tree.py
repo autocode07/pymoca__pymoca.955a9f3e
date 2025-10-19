@@ -693,16 +693,7 @@ class FunctionExpander(TreeListener):
 
     def exitExpression(self, tree: ast.Expression):
         if isinstance(tree.operator, ast.ComponentRef):
-            try:
-                function_class = self.node.find_class(tree.operator)
-
-                full_name = str(function_class.full_reference())
-
-                tree.operator = full_name
-                self.function_set[full_name] = function_class
-            except (KeyError, ast.ClassNotFoundError) as e:
-                # Assume built-in function
-                pass
+            pass
 
 
 # noinspection PyUnusedLocal
