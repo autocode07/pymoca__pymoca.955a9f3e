@@ -2904,10 +2904,6 @@ class ModelicaParser ( Parser ):
 
 
     def component_list(self):
-
-        localctx = ModelicaParser.Component_listContext(self, self._ctx, self.state)
-        self.enterRule(localctx, 48, self.RULE_component_list)
-        self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
             self.state = 436
@@ -2930,7 +2926,11 @@ class ModelicaParser ( Parser ):
             self._errHandler.recover(self, re)
         finally:
             self.exitRule()
+        self._la = 0 # Token type
+
+        localctx = ModelicaParser.Component_listContext(self, self._ctx, self.state)
         return localctx
+        self.enterRule(localctx, 48, self.RULE_component_list)
 
     class Component_declarationContext(ParserRuleContext):
 
