@@ -544,10 +544,7 @@ class Class(Node):
 
     @property
     def root(self):
-        if self.parent is None:
-            return self
-        else:
-            return self.parent.root
+        pass
 
     def copy_including_children(self):
         return copy.deepcopy(self)
