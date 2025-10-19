@@ -567,7 +567,15 @@ class Generator(TreeListener):
         if len(f.values) > 0:
             indexed_symbols = list(f.indexed_symbols.keys())
             args = [f.index_variable] + indexed_symbols
-            expr = ca.vcat([ca.vec(self.get_mx(e.right)) for e in tree.statements])
+        
+            # Process all assignments from all statements in the loop
+            all_assignments = []
+            for statement in tree.statements:
+                assignments = self.get_mx(statement)
+                all_assignments.extend(assignments)
+        
+            # Create expression from all assignments
+            expr = ca.vcat([ca.vec(assignment.left - assignment.right) for assignment in all_assignments])
             free_vars = ca.symvar(expr)
 
             arg_names = [arg.name() for arg in args]
@@ -578,8 +586,39 @@ class Generator(TreeListener):
             indexed_symbols_full = []
             for k in indexed_symbols:
                 s = f.indexed_symbols[k]
-                orig_symbol = self.nodes[self.current_class][s.tree.name]
-                indexed_symbol = orig_symbol[s.indices]
+                indices = s.indices
+                try:
+                    i = self.model.delay_states.index(k.name())
+                except ValueError:
+                    orig_symbol = self.nodes[self.current_class][s.tree.name]
+                else:
+                    # We are missing a similarly shaped delayed symbol. Make a new one with the appropriate shape.
+                    delay_symbol = self.model.delay_arguments[i]
+
+                    # We need to figure out the shape of the expression that
+                    # we are delaying. The symbols that can occur in the delay
+                    # expression should have been encountered before this
+                    # iteration of the loop. The assert statement below covers
+                    # this.
+                    delay_expr_args = free_vars + all_args[:len(indexed_symbols_full)+1]
+                    assert set(ca.symvar(delay_symbol.expr)).issubset(delay_expr_args)
+
+                    f_delay_expr = ca.Function('delay_expr', delay_expr_args, [delay_symbol.expr])
+                    f_delay_map = f_delay_expr.map("map", self.map_mode, len(f.values), list(
+                        range(len(free_vars))), [])
+                    [res] = f_delay_map.call(free_vars + [f.values] + indexed_symbols_full)
+                    res = res.T
+
+                    # Make the symbol with the appropriate size, and replace the old symbol with the new one.
+                    orig_symbol = _new_mx(k.name(), *res.size())
+                    assert res.size1() == 1 or res.size2() == 1, "Slicing does not yet work with 2-D indices"
+                    indices = slice(None, None)
+
+                    model_input = next(x for x in self.model.inputs if x.symbol.name() == k.name())
+                    model_input.symbol = orig_symbol
+                    self.model.delay_arguments[i] = DelayArgument(res, delay_symbol.duration)
+
+                indexed_symbol = orig_symbol[indices]
                 if s.transpose:
                     indexed_symbol = ca.transpose(indexed_symbol)
                 indexed_symbols_full.append(indexed_symbol)
@@ -588,16 +627,9 @@ class Generator(TreeListener):
                 range(len(args), len(all_args))), [])
             res = Fmap.call([f.values] + indexed_symbols_full + free_vars)
 
-            # Split into a list of statements
-            variables = [assignment.left for statement in tree.statements for assignment in self.get_mx(statement)]
-            all_assignments = []
-            for i in range(len(f.values)):
-                for j, variable in enumerate(variables):
-                    all_assignments.append(Assignment(variable, res[0][j, i].T))
-
-            self.src[tree] = all_assignments
+            self.src[tree] = res[0].T
         else:
-            self.src[tree] = []
+            self.src[tree] = ca.MX()
 
     def get_integer(self, tree: Union[ast.Primary, ast.ComponentRef, ast.Expression, ast.Slice]) -> Union[int, ca.MX, np.ndarray]:
         # CasADi needs to know the dimensions of symbols at instantiation.
