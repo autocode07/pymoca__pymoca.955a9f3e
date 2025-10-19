@@ -120,8 +120,8 @@ class ModelListener:
 
     @staticmethod
     def sample(t_start, period):
-        print('sample', t_start, period)
-        return 'sample', t_start, period
+        """TODO: Implement this function"""
+        pass
 
     def noise_gaussian(self, mean, std):
         """Create a gaussian noise variable"""

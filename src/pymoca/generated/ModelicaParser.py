@@ -4333,27 +4333,25 @@ class ModelicaParser ( Parser ):
 
     class Equation_forContext(Equation_optionsContext):
 
-        def __init__(self, parser, ctx:ParserRuleContext): # actually a ModelicaParser.Equation_optionsContext
-            super().__init__(parser)
-            self.copyFrom(ctx)
+        def __init__(self, parser, ctx: ParserRuleContext):
+            """TODO: Implement this function"""
+            pass
 
         def for_equation(self):
-            return self.getTypedRuleContext(ModelicaParser.For_equationContext,0)
+            """TODO: Implement this function"""
+            pass
 
+        def enterRule(self, listener: ParseTreeListener):
+            """TODO: Implement this function"""
+            pass
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterEquation_for" ):
-                listener.enterEquation_for(self)
+        def exitRule(self, listener: ParseTreeListener):
+            """TODO: Implement this function"""
+            pass
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitEquation_for" ):
-                listener.exitEquation_for(self)
-
-        def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitEquation_for" ):
-                return visitor.visitEquation_for(self)
-            else:
-                return visitor.visitChildren(self)
+        def accept(self, visitor: ParseTreeVisitor):
+            """TODO: Implement this function"""
+            pass
 
 
     class Equation_functionContext(Equation_optionsContext):
@@ -5634,9 +5632,10 @@ class ModelicaParser ( Parser ):
 
         def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
             super().__init__(parent, invokingState)
-            self.parser = parser
-
-        def component_reference(self, i:int=None):
+        def __init__(self, parser, parent: ParserRuleContext=None, invokingState:
+            int=-1):
+            """TODO: Implement this function"""
+            pass
             if i is None:
                 return self.getTypedRuleContexts(ModelicaParser.Component_referenceContext)
             else:

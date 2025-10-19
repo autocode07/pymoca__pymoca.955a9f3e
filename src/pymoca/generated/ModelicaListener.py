@@ -859,7 +859,9 @@ class ModelicaListener(ParseTreeListener):
         pass
 
     # Exit a parse tree produced by ModelicaParser#primary_component_reference.
-    def exitPrimary_component_reference(self, ctx:ModelicaParser.Primary_component_referenceContext):
+    def exitPrimary_component_reference(self, ctx: ModelicaParser.
+        Primary_component_referenceContext):
+        """TODO: Implement this function"""
         pass
 
 

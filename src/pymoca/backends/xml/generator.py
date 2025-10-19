@@ -13,7 +13,7 @@ BUILTINS = dir(__builtins__) + ['psi']
 E = objectify.E
 
 
-class XmlGenerator(TreeListener):
+class XmlGenerator():
 
     def __init__(self):
         super().__init__()

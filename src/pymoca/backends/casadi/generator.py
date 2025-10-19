@@ -561,43 +561,8 @@ class Generator(TreeListener):
         self.for_loops.append(ForLoop(self, tree))
 
     def exitForStatement(self, tree):
-        logger.debug('exitForStatement')
-
-        f = self.for_loops.pop()
-        if len(f.values) > 0:
-            indexed_symbols = list(f.indexed_symbols.keys())
-            args = [f.index_variable] + indexed_symbols
-            expr = ca.vcat([ca.vec(self.get_mx(e.right)) for e in tree.statements])
-            free_vars = ca.symvar(expr)
-
-            arg_names = [arg.name() for arg in args]
-            free_vars = [e for e in free_vars if e.name() not in arg_names]
-            all_args = args + free_vars
-            F = ca.Function('loop_body', all_args, [expr])
-
-            indexed_symbols_full = []
-            for k in indexed_symbols:
-                s = f.indexed_symbols[k]
-                orig_symbol = self.nodes[self.current_class][s.tree.name]
-                indexed_symbol = orig_symbol[s.indices]
-                if s.transpose:
-                    indexed_symbol = ca.transpose(indexed_symbol)
-                indexed_symbols_full.append(indexed_symbol)
-
-            Fmap = F.map("map", self.map_mode, len(f.values), list(
-                range(len(args), len(all_args))), [])
-            res = Fmap.call([f.values] + indexed_symbols_full + free_vars)
-
-            # Split into a list of statements
-            variables = [assignment.left for statement in tree.statements for assignment in self.get_mx(statement)]
-            all_assignments = []
-            for i in range(len(f.values)):
-                for j, variable in enumerate(variables):
-                    all_assignments.append(Assignment(variable, res[0][j, i].T))
-
-            self.src[tree] = all_assignments
-        else:
-            self.src[tree] = []
+        """TODO: Implement this function"""
+        pass
 
     def get_integer(self, tree: Union[ast.Primary, ast.ComponentRef, ast.Expression, ast.Slice]) -> Union[int, ca.MX, np.ndarray]:
         # CasADi needs to know the dimensions of symbols at instantiation.

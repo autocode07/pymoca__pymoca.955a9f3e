@@ -253,9 +253,8 @@ class ASTListener(ModelicaListener):
             blocks=blocks)
 
     def exitFor_equation(self, ctx: ModelicaParser.For_equationContext):
-        self.ast[ctx] = ast.ForEquation(
-            indices=self.ast[ctx.for_indices()],
-            equations =self.ast[ctx.equation_block()])
+        """TODO: Implement this function"""
+        pass
 
     def exitConnect_clause(self, ctx: ModelicaParser.Connect_clauseContext):
         self.ast[ctx] = ast.ConnectClause(
