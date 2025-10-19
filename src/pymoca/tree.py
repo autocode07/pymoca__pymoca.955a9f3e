@@ -170,9 +170,6 @@ class TreeWalker:
             return True
         return False
 
-    def order_keys(self, keys: Iterable[str]):
-        return keys
-
     def walk(self, listener: TreeListener, tree: ast.Node) -> None:
         """
         Walks an AST tree recursively
