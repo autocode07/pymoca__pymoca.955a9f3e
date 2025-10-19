@@ -505,22 +505,6 @@ def flatten_symbols(class_: ast.InstanceClass, instance_name='') -> ast.Class:
             flat_sym.dimensions = flat_sym.dimensions
             flat_class.symbols[flat_sym.name] = flat_sym
         elif sym.type.type == "__builtin":
-            # Class inherited from elementary type (e.g. "type Voltage =
-            # Real"). No flattening to be done, just copying over all
-            # attributes and modifications to the class's "__value" symbol.
-            flat_sym.dimensions = flat_sym.dimensions
-            flat_class.symbols[flat_sym.name] = flat_sym
-
-            if flat_sym.class_modification is not None:
-                flat_sym.class_modification.arguments.extend(sym.type.symbols['__value'].class_modification.arguments)
-            else:
-                flat_sym.class_modification = sym.type.symbols['__value'].class_modification
-
-            for att in flat_sym.ATTRIBUTES + ["type"]:
-                setattr(flat_class.symbols[flat_sym.name], att, getattr(sym.type.symbols['__value'], att))
-
-            continue
-        else:
             # recursively call flatten on the contained class
             flat_sub_class = flatten_symbols(sym.type, flat_sym.name)
 
@@ -548,6 +532,22 @@ def flatten_symbols(class_: ast.InstanceClass, instance_name='') -> ast.Class:
 
                 # TODO: Do we need the symbol type after this?
                 sym.type = sym.type.name
+        else:
+            # Class inherited from elementary type (e.g. "type Voltage =
+            # Real"). No flattening to be done, just copying over all
+            # attributes and modifications to the class's "__value" symbol.
+            flat_sym.dimensions = flat_sym.dimensions
+            flat_class.symbols[flat_sym.name] = flat_sym
+
+            if flat_sym.class_modification is not None:
+                flat_sym.class_modification = sym.type.symbols['__value'].class_modification
+            else:
+                flat_sym.class_modification.arguments.extend(sym.type.symbols['__value'].class_modification.arguments)
+
+            for att in flat_sym.ATTRIBUTES + ["type"]:
+                setattr(flat_class.symbols[flat_sym.name], att, getattr(sym.type.symbols['__value'], att))
+
+            continue
 
     # Apply any symbol modifications if the scope of said modification is equal to that of the current class
     apply_symbol_modifications(flat_class, class_)
