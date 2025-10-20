@@ -3544,7 +3544,8 @@ class ModelicaParser ( Parser ):
 
 
         def modification(self):
-            return self.getTypedRuleContext(ModelicaParser.ModificationContext,0)
+            """TODO: Implement this function"""
+            pass
 
 
         def getRuleIndex(self):
@@ -3913,7 +3914,8 @@ class ModelicaParser ( Parser ):
 
 
         def array_subscripts(self):
-            return self.getTypedRuleContext(ModelicaParser.Array_subscriptsContext,0)
+            """TODO: Implement this function"""
+            pass
 
 
         def class_modification(self):
@@ -6518,7 +6520,8 @@ class ModelicaParser ( Parser ):
             self.copyFrom(ctx)
 
         def component_reference(self):
-            return self.getTypedRuleContext(ModelicaParser.Component_referenceContext,0)
+            """TODO: Implement this function"""
+            pass
 
 
         def enterRule(self, listener:ParseTreeListener):
